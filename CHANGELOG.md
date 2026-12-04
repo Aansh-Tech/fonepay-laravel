@@ -3,7 +3,15 @@
 All notable changes to `aansh/fonepay-laravel` are documented here.
 This project follows [Semantic Versioning](https://semver.org).
 
-## 1.0.0 - unreleased
+## 1.1.0
+
+### Added
+
+- Opt-in config/database connection providers and encrypted database-backed merchant connections.
+- Publishable, tenant-agnostic connection migration and `fonepay:test` health-check command.
+- Fonepay host allowlisting and credential-change cache invalidation.
+
+## 1.0.0
 
 Initial release.
 

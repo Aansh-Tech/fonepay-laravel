@@ -80,9 +80,14 @@ final class ConnectionConfig
         return hash('sha256', implode('|', [
             $this->name,
             (string) $this->username,
+            (string) $this->password,
             (string) $this->terminalId,
             $this->baseUrl,
             $this->basePath,
+            (string) $this->privateKey,
+            (string) $this->privateKeyPath,
+            (string) $this->publicKey,
+            (string) $this->publicKeyPath,
         ]));
     }
 

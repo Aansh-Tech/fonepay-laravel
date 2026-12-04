@@ -38,7 +38,7 @@ abstract class TestCase extends Orchestra
                         'username' => 'test_user',
                         'password' => 'test_pass',
                         'terminal_id' => 'TERM-001',
-                        'base_url' => 'https://api.fonepay.test/merchantThirdparty',
+                        'base_url' => 'https://dev-external-gateway-new.fonepay.com/merchantThirdparty',
                         'base_path' => '/api/merchant/third-party/v2',
                         'private_key' => file_get_contents(__DIR__.'/Fixtures/private.pem'),
                         'public_key' => file_get_contents(__DIR__.'/Fixtures/public.pem'),

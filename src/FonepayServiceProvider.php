@@ -6,6 +6,7 @@ namespace Aansh\Fonepay;
 
 use Aansh\Fonepay\Client\ResponseDecoder;
 use Aansh\Fonepay\Client\SignatureSigner;
+use Aansh\Fonepay\Console\TestConnectionCommand;
 use Aansh\Fonepay\Contracts\ReferenceStore;
 use Aansh\Fonepay\Http\FonepayCallbackController;
 use Illuminate\Contracts\Foundation\Application;
@@ -42,6 +43,14 @@ class FonepayServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/fonepay.php' => $this->configPath('fonepay.php'),
         ], 'fonepay-config');
+
+        $this->publishes([
+            __DIR__.'/../database/migrations/2026_12_04_000000_create_fonepay_connections_table.php' => $this->app->databasePath('migrations/2026_12_04_000000_create_fonepay_connections_table.php'),
+        ], 'fonepay-migration');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([TestConnectionCommand::class]);
+        }
 
         if (config('fonepay.callback.enabled', false)) {
             $this->registerRoutes();

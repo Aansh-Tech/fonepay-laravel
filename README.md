@@ -47,6 +47,17 @@ Publish the config if you want to edit it in place:
 php artisan vendor:publish --provider="Aansh\Fonepay\FonepayServiceProvider" --tag=fonepay-config
 ```
 
+For database-managed connections, publish and run the package migration explicitly:
+
+```bash
+php artisan vendor:publish --provider="Aansh\Fonepay\FonepayServiceProvider" --tag=fonepay-migration
+php artisan migrate
+```
+
+The migration is not loaded automatically. It creates a tenant-agnostic
+`fonepay_connections` table in the application's current database; configure
+your own tenant database connection before running it if needed.
+
 Optionally install `bacon/bacon-qr-code` to render a QR string as SVG:
 
 ```bash
@@ -74,9 +85,11 @@ FONEPAY_DEBUG=false
 precedence over the `_PATH` variants, which is useful when the key lives in a
 secret manager.
 
-### Multiple merchants
+### Config driver (default)
 
-Every connection is named. The default one is used unless you ask for another:
+The default `config` driver keeps credentials in the `connections` array.
+Every connection is named, and the configured default is used unless you ask
+for another:
 
 ```php
 'connections' => [
@@ -91,6 +104,49 @@ Fonepay::connection('sports')->generateQrCode($request);
 
 Token and bank caches are keyed per connection, so merchants never share
 credentials.
+
+### Database driver
+
+Set `FONEPAY_DRIVER=database` after publishing and running the migration. Add
+rows using `Aansh\Fonepay\Database\Models\FonepayConnection`; credential values
+and PEM keys are encrypted by Laravel's application key. The first row becomes
+the default unless another active row is already marked default. Marking a
+second row default demotes the previous one. Credential changes flush the
+connection's resolved config and token.
+
+```php
+use Aansh\Fonepay\Database\Models\FonepayConnection;
+
+FonepayConnection::create([
+    'name' => 'bank-a',
+    'label' => 'Bank A',
+    'username' => 'merchant-user',
+    'password' => 'merchant-password',
+    'terminal_id' => 'TERM-001',
+    'base_url' => 'https://dev-external-gateway-new.fonepay.com/merchantThirdparty',
+    'base_path' => '/api/merchant/third-party/v2',
+    'payment_mode' => 'QR',
+    'qr_type' => 'INTENT_QR',
+    'private_key' => file_get_contents('/secure/private.pem'),
+    'public_key' => file_get_contents('/secure/public.pem'),
+    'settings' => ['timeout' => 10, 'retry_times' => 2],
+]);
+```
+
+The table stores `name`, `label`, `bank_code`, `bank_name`, `username`,
+encrypted `password`/keys, `terminal_id`, `base_url`, `base_path`, key paths,
+`payment_mode`, `qr_type`, JSON `settings`, active/default flags, test-health
+results, and timestamps. No tenant column is included; the consuming
+application owns tenancy. `base_url` must use `fonepay.com` or a subdomain.
+Use `FONEPAY_DATABASE_CACHE_TTL` to set the resolved-connection cache lifetime.
+`Fonepay::connections()` and the provider's `all()` return metadata only, never
+credentials.
+
+Test a connection without displaying credentials:
+
+```bash
+php artisan fonepay:test bank-a
+```
 
 ## Usage
 

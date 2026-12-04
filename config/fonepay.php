@@ -16,6 +16,14 @@ return [
 
     'default' => env('FONEPAY_CONNECTION', 'default'),
 
+    'driver' => env('FONEPAY_DRIVER', 'config'),
+
+    'provider' => null,
+
+    'database' => [
+        'cache_ttl' => (int) env('FONEPAY_DATABASE_CACHE_TTL', 60),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Connections

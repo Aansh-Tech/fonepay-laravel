@@ -55,6 +55,12 @@ final class FonepayClient
         return $this->config;
     }
 
+    public function forget(): void
+    {
+        $this->tokens->forget($this->config);
+        $this->signer->flush($this->config);
+    }
+
     public function generateQrCode(GenerateQrRequest $request): QrCode
     {
         $config = $this->config;
