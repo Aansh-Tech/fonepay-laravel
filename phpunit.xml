@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <php>
+        <env name="FONEPAY_USERNAME" value="test_user"/>
+        <env name="FONEPAY_PASSWORD" value="test_pass"/>
+        <env name="FONEPAY_TERMINAL_ID" value="TERM-001"/>
+        <env name="FONEPAY_BASE_URL" value="https://api.fonepay.test/merchantThirdparty"/>
+        <env name="FONEPAY_BASE_PATH" value="/api/merchant/third-party/v2"/>
+        <env name="FONEPAY_RETRY_SLEEP_MS" value="0"/>
+        <env name="FONEPAY_PRIVATE_KEY_PATH" value="tests/Fixtures/private.pem"/>
+        <env name="FONEPAY_PUBLIC_KEY_PATH" value="tests/Fixtures/public.pem"/>
+        <env name="CACHE_STORE" value="array"/>
+    </php>
+</phpunit>
